@@ -1,0 +1,100 @@
+
+1. lscpu
+Количество ядер - 8
+Модель процессора - AMD Ryzen 7 7730U with Radeon Graphics
+Архитектура - x86_64
+
+2. top
+PID USER   PR NI VIRT    RES     SHR   S %CPU %MEM  TIME+    КОМАНДА
+1592 root   20 0  1495080 150644 99852 S 5,9  1,0  0:35.61  Xorg
+Процесс номер 1592 потребляет больше всего CPU
+Одноразовый вывод без интерактива: top -bn1
+Вывод процессов только от root: top -u root
+Вывод отсортированный по памяти: top -o %MEM
+
+3.
+Первый процесс: sleep 1000 & [1] 5516
+Второй процесс: sleep 2000 & [2] 5517
+Просмотр списка всех сигналов: kill -l
+Убийство первого процесса: kill 5516
+Проверка: ps aux | grep sleep
+Убийство второго процесса: kill 5517 
+Проверка: ps aux | grep sleep
+
+4. Посмотреть всю информацию о памяти: free -m 
+Записать total RAM (всего оперативки): free -m | grep Mem | awk '{print $2}'
+Записать used RAM (использовано): free -m | grep Mem | awk '{print $3}'
+Проверить, есть ли активный swap: swapon --show
+Если включен, нужно выключить: sudo swapoff -a
+
+5.
+Процент использования раздела /: df -h /
+Файл.система   Размер Использовано  Дост Использовано% Cмонтировано в
+/dev/nvme0n1p8    92G          18G   70G           20% /
+Использовано: 20%
+Типы файловых систем: df -hT
+Общая сумма: df -h --total
+
+6.
+Общий размер /var: du -s /var
+Самая большая подпапка: du -h /var/* 2>/dev/null | sort -rh | head -1 
+Размеры подпапок с логами: du -s /var/log/*
+
+7. 
+Только пишущие процессы: sudo iotop -o
+Неинтерактивный вывод: sudo iotop -b
+Только процессы root: sudo iotop -u root
+
+8. sudo atop
+Экраны: В открытом окне проходимся по всем экранам, нажимая на соответствующие кнопки.
+Просмотр доступных логов: ls /var/log/atop/
+
+9.
+Фоновый процесс: nc -l 4444 & [1] 8012
+Найти процесс: ps aux | grep nc
+Несколько способов убить процесс: kill -9 8012, убить экстренно 
+				  kill 8012, убить безопасно 
+				  killall, убить все процессы разом	
+				  
+10. 
+Проревка текущих репозиториев: cat /etc/apt/sources.list	
+Посмотреть список доступных обновлений: sudo apt update
+Количество доступных обновлений: apt list --upgradable | wc -l			
+
+11. 
+Добавить задание в crontab: echo "*/5 * * * * logger \"Bit was here\"" | crontab -
+Проверить появилось ил оно: crontab -l
+Удалить задание: crontab -r
+
+12. 
+Посмотреть все сервисы: systemctl list-units --type=service
+Записать, активен ли SSH: systemctl status ssh
+Проверьте, в автозагрузке ли SSH: systemctl is-enabled ssh //enabled — в автозагрузке ✓
+							   //disabled — не в автозагрузке
+							   //static — статический (запускается другими сервисами)
+Есть ли упавшие сервисы: systemctl list-units --state=failed
+Что в автозагрузке: systemctl list-unit-files --state=enabled
+
+
+13.
+1. Посмотреть все переменные окружения: env
+2. Записать пути поиска исполняемых файлов: echo $PATH
+3. Проверить текущего пользователя: whoami
+4. Узнать свою оболочку: echo $SHELL
+5. Создать свою переменную: export ZOO_SECRET="racoon_bit_was_here"
+6. Проверить её: echo $ZOO_SECRET
+7. Найдите свою переменную среди всех: env | grep ZOO_SECRET
+8. Посмотрите системные переменные: cat /etc/environment
+
+14. 
+1. Создать каталог /opt/zoo/configs: sudo mkdir -p /opt/zoo/configs
+2. Создатьт файл /opt/zoo/configs/real_config.txt: 
+cd /opt/zoo/configs
+touch real_config.txt
+3. Создать символическую ссылку: sudo ln -s real_config.txt /opt/zoo/configs/active_config.txt
+4. Проверить ссылку: ls -l /opt/zoo/configs/active_config.txt
+5. Прочитать файл через симлинк: ls -l /opt/zoo/configs/active_config.txt
+6. Создать ссылку на /dev/null: sudo ln -s /dev/null /opt/zoo/configs/broken_config.txt
+7. Попробовать прочитать broken_config.txt: cat /opt/zoo/configs/broken_config.txt
+8. Удалить broken_config.txt и создать нормальный файл: sudo rm /opt/zoo/configs/broken_config.txt 
+							touch txt.txt
